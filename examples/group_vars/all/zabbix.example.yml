@@ -13,7 +13,7 @@ zabbix_timezone: "{{ timezone }}"
 # CONFIGURAÇÕES DE DIRETÓRIOS
 # =================================================================
 
-zabbix_data_dir: "/opt/data/zabbix"
+zabbix_data_dir: "/opt/d051/zabbix"
 zabbix_make_dir: "/opt/make/zabbix"
 zabbix_mibs_base_dir: "{{ zabbix_data_dir }}/mibs"
 

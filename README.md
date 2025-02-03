@@ -111,7 +111,8 @@ make start host=<servidor> tags=novosga
 
 | Tag | Roles Incluídas |
 | :--- | :--- |
-| `d001` | nginx, bookstack, grafana, dockhand, site1, site2, novosga, tatuscan, zabbix |
+| `d051` | nginx, bookstack, grafana, dockhand, site1, site2, tatuscan, zabbix, mosquitto |
+| `novosga` | novosga (sob demanda; não faz parte do d051) |
 | `V001` | minefarm, xmrig, xmrig-proxy, waha, portainer, mosquitto, minidlna |
 
 ## Segurança

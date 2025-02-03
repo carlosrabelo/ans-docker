@@ -1,0 +1,21 @@
+---
+# =================================================================
+# Exemplo — host_vars/d051.yml
+# =================================================================
+# Copie para host_vars/d051.yml (fora do Git).
+# No d051 os dados de produção ficam em /opt/d051/<serviço>.
+# Usar /opt/data nestes roles faz o Ansible montar volume vazio.
+
+host_data_root: "/opt/d051"
+
+grafana_data_dir: "{{ host_data_root }}/grafana"
+zabbix_data_dir: "{{ host_data_root }}/zabbix"
+bookstack_data_dir: "{{ host_data_root }}/bookstack"
+site1_data_dir: "{{ host_data_root }}/site1"
+site2_data_dir: "{{ host_data_root }}/site2"
+tatuscan_data_dir: "{{ host_data_root }}/tatuscan"
+portainer_data_dir: "{{ host_data_root }}/portainer"
+
+# Nginx neste host usa /opt/data (certs/confs atuais)
+nginx_data_dir: "/opt/data/nginx"
+nginx_cert_src_dir: "{{ lookup('env', 'HOME') }}/Sources/certkit/dist/linux"

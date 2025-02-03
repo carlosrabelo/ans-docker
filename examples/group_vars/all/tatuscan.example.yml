@@ -13,7 +13,8 @@ tatuscan_timezone: "{{ timezone }}"
 # CONFIGURAÇÕES DE DIRETÓRIOS
 # =================================================================
 
-tatuscan_data_dir: "/opt/data/tatuscan"
+# No d051 use /opt/d051/tatuscan (ver examples/host_vars/d051.example.yml)
+tatuscan_data_dir: "/opt/d051/tatuscan"
 tatuscan_make_dir: "/opt/make/tatuscan"
 
 # =================================================================

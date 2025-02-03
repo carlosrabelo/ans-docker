@@ -9,13 +9,21 @@ timezone: "America/Sao_Paulo"
 # =================================================================
 # CONFIGURAÇÕES DE CERTIFICADOS SSL
 # =================================================================
+# Origem canônica: certkit dist/linux (nginx_cert_src_dir no role nginx)
 
-ssl_cert_path: "/etc/mycerts"
-ssl_cert_file: "{{ ssl_cert_path }}/example.local.crt"
-ssl_key_file: "{{ ssl_cert_path }}/example.local.key"
+ssl_cert_path: "{{ lookup('env', 'HOME') }}/Sources/certkit/dist/linux"
+ssl_cert_file: "{{ ssl_cert_path }}/ccbv-local-fullchain.pem"
+ssl_key_file: "{{ ssl_cert_path }}/ccbv-local.key.pem"
 
 # Habilita verificação de certificado em localhost (útil para desenvolvimento)
 ssl_check_on_localhost: true
+
+# =================================================================
+# DADOS POR HOST
+# =================================================================
+# Default genérico. No d051 sobrescreva via host_vars/d051.yml (/opt/d051).
+
+host_data_root: "/opt/data"
 
 # =================================================================
 # CONFIGURAÇÕES DE SISTEMA

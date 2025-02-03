@@ -113,6 +113,7 @@ services:
       - {{ zabbix_data_dir }}/web/logs:/var/log/nginx
     networks:
       - {{ ansible_hostname }}-net
+      - {{ ansible_hostname }}-net-zabbix
     deploy:
       resources:
         limits:

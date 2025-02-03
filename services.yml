@@ -18,7 +18,7 @@
     - { role: bookstack,   tags: ['d051', 'bookstack'   ] }
     - { role: site1,       tags: ['d051', 'site1'       ] }
     - { role: site2,       tags: ['d051', 'site2'       ] }
-    - { role: novosga,     tags: ['d051', 'novosga'     ] }
+    - { role: novosga,     tags: ['novosga'             ] }
     - { role: mosquitto,   tags: ['d051', 'mosquitto'   ] }
 
     # Serviços de Mineração (V001)

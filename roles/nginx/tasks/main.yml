@@ -6,6 +6,7 @@
   loop:
     - nginx_data_dir
     - nginx_make_dir
+    - nginx_cert_src_dir
     - ansible_hostname
 
 - name: Setup Nginx
@@ -37,27 +38,33 @@
         - 500.html
         - 503.html
 
-    - name: Check if certificates exist
+    - name: Check if certificate fullchain exists
       ansible.builtin.stat:
-        path: /etc/mycerts/ccbv.local.crt
+        path: "{{ nginx_cert_src_dir }}/ccbv-local-fullchain.pem"
       register: cert_crt
       delegate_to: localhost
 
     - name: Check if certificate key exists
       ansible.builtin.stat:
-        path: /etc/mycerts/ccbv.local.key
+        path: "{{ nginx_cert_src_dir }}/ccbv-local.key.pem"
       register: cert_key
       delegate_to: localhost
 
     - name: Fail if certificates are missing
       ansible.builtin.fail:
-        msg: "SSL certificates not found in /etc/mycerts/ (checked on localhost)"
+        msg: "SSL certificates not found in {{ nginx_cert_src_dir }}/ (checked on localhost)"
       when: not cert_crt.stat.exists or not cert_key.stat.exists
 
-    - name: Copy certificates
+    - name: Copy certificate fullchain
       ansible.builtin.copy:
-        src: /etc/mycerts/
-        dest: "{{ nginx_data_dir }}/certs/"
+        src: "{{ nginx_cert_src_dir }}/ccbv-local-fullchain.pem"
+        dest: "{{ nginx_data_dir }}/certs/ccbv-local-fullchain.pem"
+        mode: '0600'
+
+    - name: Copy certificate key
+      ansible.builtin.copy:
+        src: "{{ nginx_cert_src_dir }}/ccbv-local.key.pem"
+        dest: "{{ nginx_data_dir }}/certs/ccbv-local.key.pem"
         mode: '0600'
 
     - name: Ensure conf.d directory exists

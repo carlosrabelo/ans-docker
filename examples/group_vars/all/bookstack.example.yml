@@ -19,7 +19,7 @@ bookstack_domain: "wiki.example.local"
 # CONFIGURAÇÕES DE DIRETÓRIOS
 # =================================================================
 
-bookstack_data_dir: "/opt/data/bookstack"
+bookstack_data_dir: "/opt/d051/bookstack"
 bookstack_make_dir: "/opt/make/bookstack"
 
 # =================================================================

@@ -13,7 +13,8 @@ site1_timezone: "{{ timezone }}"
 # CONFIGURAÇÕES DE DIRETÓRIOS
 # =================================================================
 
-site1_data_dir: "/opt/data/site1"
+# No d051 use /opt/d051/site1 (ver examples/host_vars/d051.example.yml)
+site1_data_dir: "/opt/d051/site1"
 site1_make_dir: "/opt/make/site1"
 
 # =================================================================

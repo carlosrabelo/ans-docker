@@ -14,6 +14,7 @@
     group: "472"
   loop:
     - var
+    - etc
 
 - name: Copy nginx configuration
   ansible.builtin.copy:

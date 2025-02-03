@@ -13,7 +13,8 @@ portainer_timezone: "{{ timezone }}"
 # CONFIGURAÇÕES DE DIRETÓRIOS
 # =================================================================
 
-portainer_data_dir: "/opt/data/portainer"
+# No d051 use /opt/d051/portainer (ver examples/host_vars/d051.example.yml)
+portainer_data_dir: "/opt/d051/portainer"
 portainer_make_dir: "/opt/make/portainer"
 
 # =================================================================

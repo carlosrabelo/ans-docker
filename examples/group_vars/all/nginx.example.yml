@@ -16,6 +16,9 @@ nginx_timezone: "{{ timezone }}"
 nginx_data_dir: "/opt/data/nginx"
 nginx_make_dir: "/opt/make/nginx"
 
+# Origem local dos certificados (certkit dist/linux)
+nginx_cert_src_dir: "{{ lookup('env', 'HOME') }}/Sources/certkit/dist/linux"
+
 # =================================================================
 # CONFIGURAÇÕES DE PORTAS
 # =================================================================
