@@ -1,0 +1,4 @@
+---
+project_restart_policy: unless-stopped
+project_src_dir: ""
+project_env: {}

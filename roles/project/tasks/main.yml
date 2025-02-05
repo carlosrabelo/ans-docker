@@ -1,0 +1,196 @@
+---
+- name: Validate required project variables
+  ansible.builtin.fail:
+    msg: "Required variable {{ item }} is not defined"
+  when: vars[item] is not defined or (vars[item] | string | length == 0)
+  loop:
+    - project_name
+    - project_dir
+
+- name: Ensure project directory exists
+  ansible.builtin.file:
+    path: "{{ project_dir }}"
+    state: directory
+    mode: '0755'
+  when: service_state == 'present'
+
+- name: Check for local project descriptor
+  ansible.builtin.stat:
+    path: "{{ project_src_dir }}/service.yml"
+  register: local_descriptor_stat
+  delegate_to: localhost
+  become: false
+  check_mode: false
+  when: project_src_dir | default('') | length > 0
+
+- name: Set local descriptor availability flag
+  ansible.builtin.set_fact:
+    project_has_local_src: "{{ (project_src_dir | default('') | length > 0) and (local_descriptor_stat.stat.exists | default(false)) }}"
+
+- name: Load project descriptor from local source
+  ansible.builtin.set_fact:
+    project_descriptor: "{{ lookup('file', project_src_dir ~ '/service.yml') | from_yaml }}"
+  when: project_has_local_src
+
+- name: Sync project descriptor and compose from local source
+  ansible.builtin.copy:
+    src: "{{ project_src_dir }}/{{ item }}"
+    dest: "{{ project_dir }}/{{ item }}"
+    mode: '0644'
+  loop:
+    - service.yml
+    - "{{ project_descriptor.compose | default('docker-compose.yml') }}"
+  when: project_has_local_src and service_state == 'present'
+
+- name: Ensure nginx snippet parent directory exists on target
+  ansible.builtin.file:
+    path: "{{ project_dir }}/{{ project_descriptor.nginx | dirname }}"
+    state: directory
+    mode: '0755'
+  when:
+    - project_has_local_src
+    - service_state == 'present'
+    - project_descriptor.nginx is defined
+    - (project_descriptor.nginx | dirname) not in ['', '.']
+
+- name: Sync nginx vhost snippet from local source
+  ansible.builtin.copy:
+    src: "{{ project_src_dir }}/{{ project_descriptor.nginx }}"
+    dest: "{{ project_dir }}/{{ project_descriptor.nginx }}"
+    mode: '0644'
+  when:
+    - project_has_local_src
+    - service_state == 'present'
+    - project_descriptor.nginx is defined
+
+- name: Check for remote project descriptor
+  ansible.builtin.stat:
+    path: "{{ project_dir }}/service.yml"
+  register: remote_descriptor_stat
+  check_mode: false
+  when: not project_has_local_src
+
+- name: Fail when project descriptor is missing
+  ansible.builtin.fail:
+    msg: "Missing {{ project_dir }}/service.yml and no local project_src_dir available"
+  when:
+    - not project_has_local_src
+    - not (remote_descriptor_stat.stat.exists | default(false))
+
+- name: Read remote project descriptor
+  ansible.builtin.slurp:
+    src: "{{ project_dir }}/service.yml"
+  register: remote_descriptor_slurp
+  check_mode: false
+  when: not project_has_local_src
+
+- name: Parse remote project descriptor
+  ansible.builtin.set_fact:
+    project_descriptor: "{{ remote_descriptor_slurp.content | b64decode | from_yaml }}"
+  when: not project_has_local_src
+
+- name: Ensure project persistent directories exist
+  ansible.builtin.file:
+    path: "{{ project_dir }}/{{ item.path }}"
+    state: directory
+    owner: "{{ item.owner | default(omit) }}"
+    group: "{{ item.group | default(omit) }}"
+    mode: "{{ item.mode | default('0755') }}"
+  loop: "{{ project_descriptor.dirs | default([]) }}"
+  when: service_state == 'present'
+
+- name: Ensure nginx conf.d directory exists
+  ansible.builtin.file:
+    path: "{{ nginx_data_dir }}/conf.d"
+    state: directory
+    mode: '0755'
+  when:
+    - service_state == 'present'
+    - project_descriptor.nginx is defined
+
+- name: Install nginx configuration from local source
+  ansible.builtin.copy:
+    src: "{{ project_src_dir }}/{{ project_descriptor.nginx }}"
+    dest: "{{ nginx_data_dir }}/conf.d/{{ project_descriptor.nginx | basename }}"
+    mode: '0644'
+  when:
+    - service_state == 'present'
+    - project_descriptor.nginx is defined
+    - project_has_local_src
+  notify: reload nginx
+
+- name: Install nginx configuration from remote descriptor bundle
+  ansible.builtin.copy:
+    src: "{{ project_dir }}/{{ project_descriptor.nginx }}"
+    dest: "{{ nginx_data_dir }}/conf.d/{{ project_descriptor.nginx | basename }}"
+    remote_src: true
+    mode: '0644'
+  when:
+    - service_state == 'present'
+    - project_descriptor.nginx is defined
+    - not project_has_local_src
+  notify: reload nginx
+
+- name: Remove nginx configuration
+  ansible.builtin.file:
+    path: "{{ nginx_data_dir }}/conf.d/{{ project_descriptor.nginx | basename }}"
+    state: absent
+  when:
+    - service_state == 'absent'
+    - project_descriptor.nginx is defined
+  notify: reload nginx
+
+- name: Build project environment map
+  ansible.builtin.set_fact:
+    project_rendered_env: >-
+      {{
+        (project_descriptor.env_defaults | default({}))
+        | combine({
+            'HOST_NET': ansible_hostname ~ '-net',
+            'DATA_DIR': project_dir,
+            'RESTART_POLICY': project_restart_policy | default('unless-stopped')
+          })
+        | combine(project_env | default({}))
+      }}
+  when: service_state == 'present'
+
+- name: Render project .env file
+  ansible.builtin.template:
+    src: env.j2
+    dest: "{{ project_dir }}/.env"
+    mode: '0600'
+  when: service_state == 'present'
+
+- name: Check if docker network exists
+  ansible.builtin.command: docker network inspect {{ ansible_hostname }}-net
+  register: network_check
+  failed_when: false
+  changed_when: false
+  check_mode: false
+  when: service_state == 'present'
+
+- name: Create external docker network
+  ansible.builtin.command: docker network create {{ ansible_hostname }}-net
+  when:
+    - service_state == 'present'
+    - network_check.rc != 0
+
+- name: Pull docker images
+  ansible.builtin.command: >-
+    docker compose -f {{ project_descriptor.compose | default('docker-compose.yml') }} pull
+  args:
+    chdir: "{{ project_dir }}"
+  when: service_state != 'absent'
+  register: pull_result
+  changed_when: "'Downloaded' in pull_result.stdout"
+
+- name: Start/Stop project service
+  community.docker.docker_compose_v2:
+    project_src: "{{ project_dir }}"
+    files:
+      - "{{ project_descriptor.compose | default('docker-compose.yml') }}"
+    state: "{{ service_state | default('present') }}"
+    pull: missing
+    remove_orphans: true
+  register: project_result
+  failed_when: project_result.failed and "No resource found to remove" not in project_result.msg

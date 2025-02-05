@@ -1,25 +1,4 @@
 # ============================================================================
-# AI TOOLS
-# ============================================================================
-
-# Directories
-.claude/
-.gemini/
-.antigravity/
-.opencode/
-.cursor/
-.aider/
-
-# Files
-CLAUDE.md
-CLAUDE.local.md
-GEMINI.md
-opencode.json
-.aider.conf.yml
-AGENTS.md
-.nexor/
-
-# ============================================================================
 # SECRETS
 # ============================================================================
 
@@ -39,9 +18,10 @@ vault.yml
 # ANSIBLE
 # ============================================================================
 
-# Directories (rooted so examples/group_vars and examples/host_vars stay trackable)
-/inventory/
-/group_vars/
+# Directories (rooted so examples/inventory, examples/group_vars, and examples/host_vars stay trackable)
+/inventory/*
+/group_vars/*
+/group_vars/all/*
 /host_vars/*
 
 # Files
@@ -61,7 +41,6 @@ ansible.log
 *.swp
 *.swo
 *~
-*.swo
 
 # ============================================================================
 # OS
@@ -75,11 +54,13 @@ Thumbs.db
 # EXCEPTIONS (preserve these)
 # ============================================================================
 
-# Inventory - Proteger tudo exceto .gitkeep
+# Inventory — preserve placeholder
 !/inventory/.gitkeep
 
-# Variáveis - Proteger tudo exceto .gitkeep
+# Group variables — preserve placeholders
 !/group_vars/.gitkeep
 !/group_vars/all/
 !/group_vars/all/.gitkeep
+
+# Host variables — preserve placeholder
 !/host_vars/.gitkeep

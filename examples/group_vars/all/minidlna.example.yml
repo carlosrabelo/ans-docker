@@ -1,0 +1,51 @@
+---
+# Configurações do MiniDLNA
+# MiniDLNA é um servidor DLNA para streaming de mídia (áudio, vídeo, imagens)
+# Usa rede host mode para UPnP broadcast funcionar corretamente
+
+# =================================================================
+# CONFIGURAÇÕES BÁSICAS
+# =================================================================
+
+minidlna_timezone: "{{ timezone }}"
+
+# =================================================================
+# CONFIGURAÇÕES DE DIRETÓRIOS
+# =================================================================
+
+minidlna_data_dir: "/opt/data/minidlna"
+minidlna_make_dir: "/opt/make/minidlna"
+
+# =================================================================
+# CONFIGURAÇÕES DE CONTAINER
+# =================================================================
+
+minidlna_container_name: "minidlna-server"
+minidlna_image: "vladgh/minidlna:latest"
+minidlna_restart_policy: "unless-stopped"
+minidlna_service_name: "minidlna"
+
+# =================================================================
+# CONFIGURAÇÕES DE MÍDIA
+# =================================================================
+
+# Diretório de mídia no host (onde os arquivos serão armazenados)
+minidlna_media_dir: "/media/audio"
+
+# Nome amigável do servidor (aparece nos dispositivos DLNA)
+minidlna_friendly_name: "MiniDLNA Server"
+
+# =================================================================
+# CONFIGURAÇÕES DE USUÁRIO (UID/GID)
+# =================================================================
+
+minidlna_uid: 1000
+minidlna_gid: 1000
+
+# =================================================================
+# CONFIGURAÇÕES DE NOTIFICAÇÃO
+# =================================================================
+
+# Intervalo de notificação em segundos (padrão: 895 = ~15 minutos)
+# Reduzir esse valor faz o servidor aparecer mais rápido em TVs/dispositivos
+minidlna_notify_interval: 895

@@ -16,6 +16,6 @@ site2_data_dir: "{{ host_data_root }}/site2"
 tatuscan_data_dir: "{{ host_data_root }}/tatuscan"
 portainer_data_dir: "{{ host_data_root }}/portainer"
 
-# Nginx neste host usa /opt/data (certs/confs atuais)
-nginx_data_dir: "/opt/data/nginx"
+# Nginx neste host também usa /opt/d051/nginx
+nginx_data_dir: "{{ host_data_root }}/nginx"
 nginx_cert_src_dir: "{{ lookup('env', 'HOME') }}/Sources/certkit/dist/linux"
